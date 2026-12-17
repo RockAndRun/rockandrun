@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rock and Run · Corro tu carrera y la cuento desde dentro</title>
+<meta name="description" content="Vídeos de carreras de trail grabados desde dentro por un corredor popular. Mapa de todas las carreras y contacto para organizadores.">
+<meta property="og:title" content="Rock and Run · Corro tu carrera y la cuento desde dentro">
+<meta property="og:description" content="Vídeos de carreras de trail grabados desde dentro. ¿Organizas una carrera? Invítame.">
+<meta property="og:image" content="img/logo.png">
+<link rel="icon" href="img/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" integrity="sha256-YU3qCpj/P06tdPBJGPax0bm6Q1wltfwjsho5TR4+TYc=" crossorigin="">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="hero">
+  <img class="hero-logo" src="img/logo.png" alt="Logo de Rock and Run: montañas, una huella de zapatilla y una guitarra" width="600" height="437">
+  <div class="hero-text">
+    <h1>Corro tu carrera<br>y la cuento desde dentro</h1>
+    <p>Soy Javier, corredor popular de trail. Grabo cada carrera kilómetro a kilómetro y al final digo lo que pienso: recorrido, señalización, avituallamientos, organización… y si es apta para <strong>marmolillos</strong> como yo.</p>
+    <div class="cta">
+      <a class="btn" href="#contacto">Invítame a tu carrera</a>
+      <a class="btn btn-ghost" href="#mapa">Ver dónde he corrido</a>
+    </div>
+  </div>
+</header>
+
+<section class="stats" aria-label="Cifras">
+  <div><b id="n-races">–</b><span>carreras grabadas</span></div>
+  <div><b id="n-places">–</b><span>pueblos</span></div>
+  <div><b id="n-years">–</b><span>temporadas</span></div>
+  <div><b>+20.000</b><span>reproducciones</span></div>
+</section>
+
+<main>
+  <section id="mapa">
+    <h2>Dónde he corrido</h2>
+    <p class="lead">Pulsa en un punto para ver los vídeos de ese pueblo.</p>
+    <div id="map" role="region" aria-label="Mapa de las carreras"></div>
+  </section>
+
+  <section class="pitch">
+    <h2>Qué gana tu carrera</h2>
+    <div class="cards">
+      <article>
+        <h3>Un vídeo que sigue trabajando</h3>
+        <p>Antes de inscribirse, mucha gente busca la carrera en YouTube. Mis vídeos de Cercedilla o El Molar siguen sumando visitas cada temporada, años después de la carrera.</p>
+      </article>
+      <article>
+        <h3>Corredores nuevos</h3>
+        <p>En más de una carrera se me han acercado corredores que se apuntaron después de ver mi vídeo y saber lo que les esperaba.</p>
+      </article>
+      <article>
+        <h3>Material para la próxima edición</h3>
+        <p>Podéis usar el vídeo para promocionar las siguientes ediciones. Y también se mueve por Instagram, TikTok y Strava.</p>
+      </article>
+      <article>
+        <h3>Contado como lo vive el corredor</h3>
+        <p>Si me pasáis información (novedades, recorrido, avituallamientos), la incluyo. Y si alguien de la organización quiere decir unas palabras, encantado.</p>
+      </article>
+    </div>
+    <p class="trust">La organización de la <strong>Villaretrail</strong> ya me ha invitado a correrla.</p>
+  </section>
+
+  <section class="ask">
+    <h2>Qué pido a cambio</h2>
+    <p>Un dorsal. Y si la carrera está lejos y hay que hacer noche, un sitio donde dormir. Nada más.</p>
+    <p class="small">Corro trail y cross, normalmente hasta veintipocos kilómetros, por toda España.</p>
+  </section>
+
+  <section id="carreras">
+    <h2>Todas las carreras</h2>
+    <div id="list" class="grid"></div>
+  </section>
+
+  <section id="contacto">
+    <h2>Invítame a tu carrera</h2>
+    <form id="form" action="https://formspree.io/f/xgayzgln" method="POST">
+      <label>Tu nombre <input name="nombre" required autocomplete="name"></label>
+      <label>Email <input type="email" name="email" required autocomplete="email"></label>
+      <label>Carrera <input name="carrera" required placeholder="Nombre y pueblo"></label>
+      <label>Fecha <input type="date" name="fecha"></label>
+      <label class="full">Mensaje <textarea name="mensaje" rows="5" required placeholder="Distancias, web de la carrera, lo que quieras contarme"></textarea></label>
+      <input type="text" name="_gotcha" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <button class="btn full" type="submit">Enviar</button>
+      <p id="form-msg" class="full" role="status"></p>
+    </form>
+  </section>
+</main>
+
+<footer>
+  <img src="img/logo.png" alt="" width="90" height="66">
+  <nav class="social" aria-label="Redes sociales">
+    <a href="https://www.youtube.com/@JavierSanGon">YouTube</a>
+    <a href="https://www.instagram.com/javiersangon/">Instagram</a>
+    <a href="https://www.tiktok.com/@rock_and_run">TikTok</a>
+    <a href="https://www.strava.com/athletes/7364400">Strava</a>
+  </nav>
+  <p class="small">Mapa © colaboradores de OpenStreetMap</p>
+</footer>
+
+<dialog id="player" aria-label="Vídeo">
+  <button class="close" aria-label="Cerrar vídeo">×</button>
+  <div class="frame"><iframe title="Vídeo de la carrera" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
+  <p id="player-title"></p>
+</dialog>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js" integrity="sha256-Hk4dIpcqOSb0hZjgyvFOP+cEmDXUKKNE/tT542ZbNQg=" crossorigin=""></script>
+<script src="app.js"></script>
+</body>
+</html>
