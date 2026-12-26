@@ -21,6 +21,10 @@ DATA = Path(__file__).resolve().parent.parent / "data"
 RACES, PLACES = DATA / "races.json", DATA / "places.json"
 NS = {"a": "http://www.w3.org/2005/Atom", "yt": "http://www.youtube.com/xml/schemas/2015",
       "media": "http://search.yahoo.com/mrss/"}
+# Zona centro (oeste, norte, este, sur): entre pueblos con el mismo nombre, prefiere el de aquí.
+HOME_AREA = "-5.5,41.6,-2.5,39.4"
+TOWN_TYPES = {"city", "town", "village", "municipality"}
+CONNECTORS = {"de", "del", "la", "las", "los", "el"}
 # Frases tras las que suele ir el pueblo en las descripciones.
 PLACE_RE = re.compile(
     r"(?:localidad de|celebrad[oa] en|disputad[oa] en|pueblo de|saliendo desde|organizad[oa] en)\s+"
@@ -48,11 +52,38 @@ def fetch(url):
         return r.read()
 
 
-def geocode(place):
-    q = urllib.parse.urlencode({"q": place, "countrycodes": "es", "format": "json", "limit": 1})
+def search(place):
+    q = urllib.parse.urlencode({"q": place, "countrycodes": "es", "format": "json", "limit": 5,
+                                "featureType": "settlement", "viewbox": HOME_AREA})
     res = json.loads(fetch(f"{NOMINATIM}?{q}"))
     time.sleep(1.1)  # política de uso de Nominatim: máx. 1 petición/segundo
+    return res
+
+
+def geocode(place):
+    res = search(place)
     return [round(float(res[0]["lat"]), 5), round(float(res[0]["lon"]), 5)] if res else None
+
+
+def is_town(name):
+    return any(norm(r["name"]) == norm(name) and r["addresstype"] in TOWN_TYPES for r in search(name))
+
+
+def title_candidates(title):
+    """Trozos del título que podrían ser un pueblo, del más largo al más corto."""
+    found = []
+    for chunk in re.split(r"[^\w\s-]|\s-\s|\b\w*\d\w*\b", title):
+        words = chunk.split()
+        for i in range(len(words)):
+            for j in range(i + 1, len(words) + 1):
+                if words[i][0].isupper() and words[j - 1][0].isupper() and all(
+                        w[0].isupper() or w in CONNECTORS for w in words[i:j]):
+                    found.append(" ".join(words[i:j]))
+    return sorted(dict.fromkeys(found), key=lambda c: len(c.split()), reverse=True)
+
+
+def place_in_title(title, is_town=is_town):
+    return next((c for c in title_candidates(title) if is_town(c)), None)
 
 
 def new_videos(races, known):
@@ -75,7 +106,10 @@ def main():
     races = json.loads(RACES.read_text(encoding="utf-8"))
     places = json.loads(PLACES.read_text(encoding="utf-8")) if PLACES.exists() else {}
     added = new_videos(races, set(places) | {r["place"] for r in races if r.get("place")})
-    races = sorted(races + added, key=lambda r: r["date"], reverse=True)
+    # También reintenta los que quedaron sin ubicar en días anteriores.
+    pending = {r["id"] for r in races + added if not r.get("skip") and not r.get("place")}
+    races = [{**r, "place": place_in_title(r["title"])} if r["id"] in pending else r for r in races + added]
+    races = sorted(races, key=lambda r: r["date"], reverse=True)
 
     for p in sorted({r["place"] for r in races if r.get("place")} - set(places)):
         coords = geocode(p)
@@ -86,8 +120,10 @@ def main():
 
     RACES.write_text(json.dumps(races, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     PLACES.write_text(json.dumps(dict(sorted(places.items())), ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-    for r in added:
-        print(f"Nuevo: {r['title']} -> {r['place'] or 'SIN UBICAR'}")
+    changed = {r["id"] for r in added} | pending
+    for r in races:
+        if r["id"] in changed:
+            print(f"{r['title']} -> {r['place'] or 'SIN UBICAR'}")
 
 
 if __name__ == "__main__":
